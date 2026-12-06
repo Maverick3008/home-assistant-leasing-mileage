@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from datetime import date
 from typing import Any
 
@@ -252,7 +254,7 @@ def _validate_user_input(user_input: dict[str, Any]) -> dict[str, str]:
         except (KeyError, TypeError, ValueError):
             errors[key] = "invalid_number"
             continue
-        if value < 0:
+        if not math.isfinite(value) or value < 0:
             errors[key] = "invalid_number"
 
     if CONF_INCLUDED_KM not in errors and float(user_input.get(CONF_INCLUDED_KM, 0)) <= 0:

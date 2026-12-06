@@ -123,3 +123,8 @@ to:
 ```
 
 Then restart Home Assistant and add the integration from **Settings → Devices & services → Add integration → Leasing Mileage**.
+
+
+## Removing the integration
+
+In Settings → Devices & services, select Leasing Mileage and delete the entry from its menu. Remove dependent automations or update their references before uninstalling the custom component in HACS. Restart Home Assistant after uninstalling.

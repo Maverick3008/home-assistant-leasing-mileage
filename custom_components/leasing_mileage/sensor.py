@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -225,6 +227,7 @@ class LeasingMileageSensor(SensorEntity):
 
     entity_description: LeasingSensorEntityDescription
     _attr_has_entity_name = False
+    _attr_should_poll = False
 
     def __init__(
         self,
@@ -371,9 +374,9 @@ class LeasingMileageSensor(SensorEntity):
         included_distance = float(config[CONF_INCLUDED_KM])
         excess_cost = float(config[CONF_EXCESS_COST])
 
-        days_so_far = max((today - lease_start).days, 0)
-        total_days = max((lease_end - lease_start).days, 0)
-        remaining_days = max((lease_end - today).days, 0)
+        total_days = (lease_end - lease_start).days
+        days_so_far = min(total_days, max((today - lease_start).days, 0))
+        remaining_days = total_days - days_so_far
         driven_distance = max(current_odometer - start_odometer, 0.0)
 
         return LeaseMetrics(
@@ -399,6 +402,7 @@ class LeasingMileageSensor(SensorEntity):
 def _as_float(value: Any) -> float | None:
     """Convert a Home Assistant state string to float."""
     try:
-        return float(Decimal(str(value).replace(",", ".")))
+        result = float(Decimal(str(value).replace(",", ".")))
+        return result if math.isfinite(result) else None
     except (InvalidOperation, ValueError):
         return None
