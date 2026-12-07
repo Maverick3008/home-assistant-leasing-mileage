@@ -15,8 +15,8 @@ rules:
   docs-triggers: {status: exempt, comment: No custom triggers}
   entity-event-setup: done
   entity-unique-id: done
-  has-entity-name: todo
+  has-entity-name: done
   runtime-data: {status: exempt, comment: No shared runtime object}
-  test-before-configure: todo
-  test-before-setup: todo
+  test-before-configure: done
+  test-before-setup: done
   unique-config-entry: done

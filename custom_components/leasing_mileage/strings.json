@@ -36,7 +36,8 @@
       "invalid_number": "Please enter a valid number.",
       "included_km_required": "The included lease distance must be greater than 0.",
       "invalid_unit_system": "Please select a valid unit system.",
-      "invalid_currency": "Please select a valid currency."
+      "invalid_currency": "Please select a valid currency.",
+      "missing_source": "Source not found. Choose an existing entity."
     },
     "abort": {
       "already_configured": "This lease vehicle is already configured."
@@ -78,7 +79,8 @@
       "invalid_number": "Please enter a valid number.",
       "included_km_required": "The included lease distance must be greater than 0.",
       "invalid_unit_system": "Please select a valid unit system.",
-      "invalid_currency": "Please select a valid currency."
+      "invalid_currency": "Please select a valid currency.",
+      "missing_source": "Source not found. Choose an existing entity."
     }
   },
   "selector": {

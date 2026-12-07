@@ -226,7 +226,7 @@ class LeasingMileageSensor(SensorEntity):
     """Representation of a Leasing Mileage sensor."""
 
     entity_description: LeasingSensorEntityDescription
-    _attr_has_entity_name = False
+    _attr_has_entity_name = True
     _attr_should_poll = False
 
     def __init__(
@@ -240,7 +240,7 @@ class LeasingMileageSensor(SensorEntity):
         self._entry = entry
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
-        self._attr_name = f"{self._config[CONF_VEHICLE_NAME]} {description.name}"
+        self._attr_name = description.name
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=self._config[CONF_VEHICLE_NAME],

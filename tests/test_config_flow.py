@@ -40,6 +40,9 @@ async def check_flows():
             handler.async_show_form = handler.async_create_entry = lambda **kw: kw
             assert "data_schema" in await step()
             assert (await step({}))["errors"]
+            handler.hass.states.get.return_value = None
+            assert "missing_source" in (await step(data))["errors"].values()
+            handler.hass.states.get.return_value = object()
             assert (await step(data))["data"][f.CONF_VEHICLE_NAME] == "Cupra"
     flow.async_set_unique_id.assert_awaited_once_with("cupra")
 

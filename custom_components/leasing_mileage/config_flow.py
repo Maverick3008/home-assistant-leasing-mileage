@@ -278,6 +278,8 @@ class LeasingMileageConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if normalized_input is not None:
             errors = _validate_user_input(normalized_input)
+            if not errors and self.hass.states.get(normalized_input.get(CONF_ODOMETER_ENTITY, "")) is None:
+                errors[CONF_ODOMETER_ENTITY] = "missing_source"
 
             if not errors:
                 vehicle_name = str(normalized_input[CONF_VEHICLE_NAME]).strip()
@@ -319,6 +321,8 @@ class LeasingMileageOptionsFlow(config_entries.OptionsFlow):
 
         if normalized_input is not None:
             errors = _validate_user_input(normalized_input)
+            if not errors and self.hass.states.get(normalized_input.get(CONF_ODOMETER_ENTITY, "")) is None:
+                errors[CONF_ODOMETER_ENTITY] = "missing_source"
             if not errors:
                 vehicle_name = str(normalized_input[CONF_VEHICLE_NAME]).strip()
                 normalized_input[CONF_VEHICLE_NAME] = vehicle_name

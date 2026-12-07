@@ -36,7 +36,8 @@
       "invalid_number": "Bitte gib eine gültige Zahl ein.",
       "included_km_required": "Die inklusive Leasing-Strecke muss größer als 0 sein.",
       "invalid_unit_system": "Bitte wähle ein gültiges Einheitensystem aus.",
-      "invalid_currency": "Bitte wähle eine gültige Währung aus."
+      "invalid_currency": "Bitte wähle eine gültige Währung aus.",
+      "missing_source": "Die gewählte Quelle existiert nicht. Bitte eine vorhandene Entität wählen."
     },
     "abort": {
       "already_configured": "Dieses Leasing-Fahrzeug ist bereits konfiguriert."
@@ -78,7 +79,8 @@
       "invalid_number": "Bitte gib eine gültige Zahl ein.",
       "included_km_required": "Die inklusive Leasing-Strecke muss größer als 0 sein.",
       "invalid_unit_system": "Bitte wähle ein gültiges Einheitensystem aus.",
-      "invalid_currency": "Bitte wähle eine gültige Währung aus."
+      "invalid_currency": "Bitte wähle eine gültige Währung aus.",
+      "missing_source": "Die gewählte Quelle existiert nicht. Bitte eine vorhandene Entität wählen."
     }
   },
   "selector": {
