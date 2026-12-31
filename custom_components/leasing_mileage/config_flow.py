@@ -19,6 +19,7 @@ from .const import (
     CONF_CURRENCY,
     CONF_DISTANCE_UNIT_SYSTEM,
     CONF_EXCESS_COST,
+    CONF_FREE_ALLOWANCE,
     CONF_INCLUDED_KM,
     CONF_LEASE_END,
     CONF_LEASE_START,
@@ -32,6 +33,7 @@ from .const import (
     DEFAULT_CURRENCY,
     DEFAULT_DISTANCE_UNIT_SYSTEM,
     DEFAULT_EXCESS_COST,
+    DEFAULT_FREE_ALLOWANCE,
     DEFAULT_INCLUDED_KM,
     DEFAULT_LEASE_END,
     DEFAULT_LEASE_START,
@@ -214,6 +216,10 @@ def _schema(defaults: ConfigType | None = None, language: str = "en") -> vol.Sch
                 default=defaults.get(CONF_INCLUDED_KM, DEFAULT_INCLUDED_KM),
             ): _number_selector(0, 100),
             vol.Required(
+                CONF_FREE_ALLOWANCE,
+                default=defaults.get(CONF_FREE_ALLOWANCE, DEFAULT_FREE_ALLOWANCE),
+            ): _number_selector(0, 1),
+            vol.Required(
                 CONF_EXCESS_COST,
                 default=defaults.get(CONF_EXCESS_COST, DEFAULT_EXCESS_COST),
             ): _number_selector(0, 0.01),
@@ -248,7 +254,7 @@ def _validate_user_input(user_input: dict[str, Any]) -> dict[str, str]:
     if user_input.get(CONF_CURRENCY) not in VALID_CURRENCIES:
         errors[CONF_CURRENCY] = "invalid_currency"
 
-    for key in (CONF_START_ODOMETER, CONF_INCLUDED_KM, CONF_EXCESS_COST):
+    for key in (CONF_START_ODOMETER, CONF_INCLUDED_KM, CONF_FREE_ALLOWANCE, CONF_EXCESS_COST):
         try:
             value = float(user_input[key])
         except (KeyError, TypeError, ValueError):
@@ -316,6 +322,7 @@ class LeasingMileageOptionsFlow(config_entries.OptionsFlow):
         current_values = {**self.config_entry.data, **self.config_entry.options}
         current_values.setdefault(CONF_DISTANCE_UNIT_SYSTEM, DEFAULT_DISTANCE_UNIT_SYSTEM)
         current_values.setdefault(CONF_CURRENCY, DEFAULT_CURRENCY)
+        current_values.setdefault(CONF_FREE_ALLOWANCE, DEFAULT_FREE_ALLOWANCE)
         normalized_input = _normalize_user_input(user_input, language)
         errors: dict[str, str] = {}
 

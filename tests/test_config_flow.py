@@ -17,13 +17,16 @@ async def check_flows():
             f.CONF_LEASE_END: "2027-09-01", f.CONF_ODOMETER_ENTITY: "sensor.odometer",
             f.CONF_DISTANCE_UNIT_SYSTEM: f.DEFAULT_DISTANCE_UNIT_SYSTEM,
             f.CONF_CURRENCY: f.DEFAULT_CURRENCY, f.CONF_START_ODOMETER: 10,
-            f.CONF_INCLUDED_KM: 18000, f.CONF_EXCESS_COST: 0.13}
+            f.CONF_INCLUDED_KM: 18000, f.CONF_FREE_ALLOWANCE: 2500, f.CONF_EXCESS_COST: 0.13}
     for language in ("en", "de"):
         visible = {f._form_key(key, language): value for key, value in data.items()}
         assert f._normalize_user_input(visible, language) == data
     assert f._validate_user_input({})["base"] == "invalid_date"
+    assert f._validate_user_input({**data, f.CONF_FREE_ALLOWANCE: 0}) == {}
     for key, value in [(f.CONF_INCLUDED_KM, 0), (f.CONF_START_ODOMETER, -1),
-                       (f.CONF_EXCESS_COST, "nan"), (f.CONF_LEASE_END, "2025-09-01")]:
+                       (f.CONF_EXCESS_COST, "nan"), (f.CONF_FREE_ALLOWANCE, -1),
+                       (f.CONF_FREE_ALLOWANCE, "nan"), (f.CONF_FREE_ALLOWANCE, "inf"),
+                       (f.CONF_FREE_ALLOWANCE, "not a number"), (f.CONF_LEASE_END, "2025-09-01")]:
         assert key in f._validate_user_input({**data, key: value})
     assert _as_float("123,4") == 123.4
     for reading in ("inf", "nan", "unknown"):
@@ -38,12 +41,16 @@ async def check_flows():
             handler.hass = Mock()
             handler.hass.config.language = "de-DE"
             handler.async_show_form = handler.async_create_entry = lambda **kw: kw
-            assert "data_schema" in await step()
+            schema = (await step())["data_schema"].schema
+            free_field = next(key for key in schema if key.schema == f.CONF_FREE_ALLOWANCE)
+            assert free_field.default() == (2500 if handler is opt else 0)
             assert (await step({}))["errors"]
             handler.hass.states.get.return_value = None
             assert "missing_source" in (await step(data))["errors"].values()
             handler.hass.states.get.return_value = object()
-            assert (await step(data))["data"][f.CONF_VEHICLE_NAME] == "Cupra"
+            result = (await step(data))["data"]
+            assert result[f.CONF_VEHICLE_NAME] == "Cupra"
+            assert result[f.CONF_FREE_ALLOWANCE] == 2500
     flow.async_set_unique_id.assert_awaited_once_with("cupra")
 
 

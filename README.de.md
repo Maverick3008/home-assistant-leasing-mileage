@@ -2,7 +2,7 @@
 
 **Leasing Mileage** ist eine Home-Assistant Custom Integration, die Leasing-Strecken für ein oder mehrere Fahrzeuge berechnet und die zugehörigen Sensoren pro Fahrzeug gruppiert.
 
-Die Integration wird vollständig über die Home-Assistant Oberfläche eingerichtet. Du gibst pro Fahrzeug die Fahrzeugbezeichnung, den Leasingzeitraum, die Kilometerstand-/Meilenstand-Entität, das Einheitensystem, die vereinbarte Leasing-Strecke, den Preis pro Mehr-Strecke und die Währung an.
+Die Integration wird vollständig über die Home-Assistant Oberfläche eingerichtet. Du gibst pro Fahrzeug die Fahrzeugbezeichnung, den Leasingzeitraum, die Kilometerstand-/Meilenstand-Entität, das Einheitensystem, die vertraglich vereinbarte Gesamtstrecke, die Mehrkilometer-Freigrenze, den Preis pro Mehr-Strecke und die Währung an.
 
 ## Funktionen
 
@@ -13,9 +13,9 @@ Pro Leasingfahrzeug wird ein eigenes Gerät in Home Assistant erstellt. Zu diese
 | Hochrechnung Leasingende | Prognostizierter Tachostand am Leasingende auf Basis der bisher gefahrenen Strecke pro Tag. |
 | Strecke pro Tag | Durchschnittlich gefahrene Strecke pro Tag seit Leasingstart. |
 | Prognose Mehrstrecke | Erwartete Mehrstrecke gegenüber der vereinbarten Leasing-Strecke. |
-| Leasing Nachzahlung | Geschätzte Nachzahlung anhand der Mehrstrecke und des Preises pro Mehr-Strecke. |
-| Reststrecke Leasing | Verbleibende Strecke bis zur vereinbarten Leasing-Strecke. |
-| Reststrecke pro Tag | Strecke, die bis Leasingende pro Tag noch gefahren werden kann. |
+| Leasing Nachzahlung | Geschätzte Nachzahlung: 0 bis einschließlich Freigrenze, darüber alle Mehrkilometer zum vereinbarten Preis. |
+| Reststrecke Leasing | Verbleibende Strecke bis zur nachzahlungsfreien Grenze (Vertragsstrecke + Freigrenze); negativ bei Überschreitung. |
+| Reststrecke pro Tag | Nachzahlungsfreie Reststrecke pro verbleibendem Tag. |
 | Resttage Leasing | Anzahl der verbleibenden Tage bis Leasingende. |
 
 ## Beispielkonfiguration in Kilometern
@@ -28,7 +28,8 @@ Pro Leasingfahrzeug wird ein eigenes Gerät in Home Assistant erstellt. Zu diese
 | Einheitensystem | `Metrisch (km)` |
 | Aktueller Kilometerstand | `sensor.garage_homeassistant_kilometerstand` |
 | Tachostand zu Leasingstart | `0` |
-| Inklusive Leasing-Strecke | `32500` |
+| Vertraglich vereinbarte Gesamtstrecke | `30000` |
+| Mehrkilometer-Freigrenze (km / mi) | `2500` |
 | Preis pro Mehr-Strecke bei Überschreitung | `0.10` |
 | Währung | `Euro (€)` |
 
@@ -39,7 +40,8 @@ Pro Leasingfahrzeug wird ein eigenes Gerät in Home Assistant erstellt. Zu diese
 | Einheitensystem | `Imperial (Meilen)` |
 | Aktueller Meilenstand | `sensor.car_odometer_miles` |
 | Tachostand zu Leasingstart | `0` |
-| Inklusive Leasing-Strecke | `20000` |
+| Vertraglich vereinbarte Gesamtstrecke | `20000` |
+| Mehrkilometer-Freigrenze (km / mi) | `1000` |
 | Preis pro Mehr-Strecke bei Überschreitung | `0.15` |
 | Währung | `US Dollar ($)` |
 
@@ -48,6 +50,21 @@ Wichtig: Die Integration rechnet nicht automatisch zwischen km und mi um. Die We
 Du kannst als Tachostand-Entität entweder einen normalen `sensor` oder einen `input_number` auswählen. Das ist praktisch, wenn du den Wert manuell pflegen möchtest.
 
 Wenn deine Tachostand-Entität den kompletten Tachostand des Autos liefert und das Auto bei Leasingstart nicht bei 0 km bzw. 0 mi war, trage bei **Tachostand zu Leasingstart** den damaligen Tachostand ein.
+
+### Freigrenze statt Freibetrag
+
+Beispiel: Vertragsstrecke 30.000 km, Freigrenze 2.500 km, Mehrkilometerpreis 0,10 €/km.
+
+| Prognose zum Leasingende | Mehrkilometer | Nachzahlung |
+|---:|---:|---:|
+| 32.499 km | 2.499 km | 0,00 € |
+| 32.500 km | 2.500 km | 0,00 € |
+| 32.501 km | 2.501 km | 250,10 € |
+| 33.000 km | 3.000 km | 300,00 € |
+
+Die Freigrenze ist eine echte Schwelle: Wird sie überschritten, werden **alle** Mehrkilometer ab der vertraglichen Gesamtstrecke berechnet. Die Mehrstrecken-Prognose bleibt die tatsächliche Überschreitung der Vertragsstrecke. Die Reststrecke und Reststrecke pro Tag beziehen sich auf die nachzahlungsfreie Grenze. Die Freigrenze gilt in der ausgewählten Einheit. Für Verträge ohne Toleranz 0 eintragen.
+
+**Update von 1.1.x:** Bestehende Fahrzeuge, Vertragswerte, Optionen und Entitäts-IDs bleiben erhalten; die neue Freigrenze ist zunächst 0. Falls bisher z. B. 32.500 km einschließlich Toleranz eingetragen waren, bitte unter Einstellungen → Geräte & Dienste → Leasing Mileage → Konfigurieren in 30.000 km Vertragsstrecke und 2.500 km Freigrenze aufteilen. Es erfolgt bewusst keine automatische Vertragsannahme.
 
 ## Einheiten und Währung
 
@@ -104,8 +121,10 @@ tage_gesamt = leasing_ende - leasing_start
 strecke_pro_tag = gefahrene_strecke / tage_bisher
 hochrechnung_gefahrene_strecke = strecke_pro_tag * tage_gesamt
 hochrechnung_tachostand = tachostand_zu_leasingstart + hochrechnung_gefahrene_strecke
-mehrstrecke = max(hochrechnung_gefahrene_strecke - inklusive_leasing_strecke, 0)
-nachzahlung = mehrstrecke * preis_pro_mehr_strecke
+mehrstrecke = max(hochrechnung_gefahrene_strecke - vertragsstrecke, 0)
+abrechenbare_mehrstrecke = mehrstrecke wenn mehrstrecke > freigrenze, sonst 0
+nachzahlung = abrechenbare_mehrstrecke * preis_pro_mehr_strecke
+reststrecke = vertragsstrecke + freigrenze - gefahrene_strecke
 ```
 
 Die Sensoren aktualisieren sich, wenn sich die Tachostand-Entität ändert, und zusätzlich einmal täglich kurz nach Mitternacht.

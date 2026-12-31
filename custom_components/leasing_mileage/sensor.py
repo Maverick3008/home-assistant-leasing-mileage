@@ -32,6 +32,10 @@ from .const import (
     ATTR_DISTANCE_UNIT_SYSTEM,
     ATTR_DRIVEN_KM,
     ATTR_EXCESS_COST,
+    ATTR_FREE_ALLOWANCE,
+    ATTR_FEE_FREE_LIMIT,
+    ATTR_CHARGEABLE_EXCESS,
+    ATTR_REMAINING_CONTRACT_DISTANCE,
     ATTR_INCLUDED_KM,
     ATTR_LEASE_END,
     ATTR_LEASE_START,
@@ -43,6 +47,7 @@ from .const import (
     CONF_CURRENCY,
     CONF_DISTANCE_UNIT_SYSTEM,
     CONF_EXCESS_COST,
+    CONF_FREE_ALLOWANCE,
     CONF_INCLUDED_KM,
     CONF_LEASE_END,
     CONF_LEASE_START,
@@ -51,6 +56,7 @@ from .const import (
     CONF_VEHICLE_NAME,
     CURRENCY_UNITS,
     DEFAULT_CURRENCY,
+    DEFAULT_FREE_ALLOWANCE,
     DEFAULT_DISTANCE_UNIT_SYSTEM,
     DISTANCE_UNITS,
     DOMAIN,
@@ -69,6 +75,7 @@ class LeaseMetrics:
     start_odometer: float
     driven_distance: float
     included_distance: float
+    free_allowance: float
     excess_cost: float
     days_so_far: int
     total_days: int
@@ -86,9 +93,16 @@ class LeaseMetrics:
         return self.driven_distance / self.days_so_far
 
     @property
+    def _projected_distance_decimal(self) -> Decimal:
+        """Use decimal arithmetic for the fee threshold and projection."""
+        if self.days_so_far <= 0:
+            return Decimal(0)
+        return Decimal(str(self.driven_distance)) * self.total_days / self.days_so_far
+
+    @property
     def projected_driven_distance(self) -> float:
         """Return projected driven distance for the whole lease period."""
-        return self.distance_per_day * self.total_days
+        return float(self._projected_distance_decimal)
 
     @property
     def projected_odometer_at_end(self) -> float:
@@ -98,17 +112,45 @@ class LeaseMetrics:
     @property
     def projected_excess_distance(self) -> float:
         """Return projected excess distance."""
-        return max(self.projected_driven_distance - self.included_distance, 0.0)
+        excess = self._projected_distance_decimal - Decimal(str(self.included_distance))
+        return float(max(excess, Decimal(0)))
+
+    @property
+    def fee_free_distance_limit(self) -> float:
+        """Contract distance plus the payment-free tolerance."""
+        return float(Decimal(str(self.included_distance)) + Decimal(str(self.free_allowance)))
+
+    @property
+    def projected_chargeable_excess_distance(self) -> float:
+        """Charge all excess distance only when the free allowance is exceeded."""
+        if self.days_so_far <= 0:
+            return 0.0
+        # Compare without dividing, so a mathematically exact boundary stays free.
+        limit = Decimal(str(self.included_distance)) + Decimal(str(self.free_allowance))
+        if Decimal(str(self.driven_distance)) * self.total_days <= limit * self.days_so_far:
+            return 0.0
+        return self.projected_excess_distance
 
     @property
     def estimated_excess_fee(self) -> float:
-        """Return estimated excess distance fee."""
-        return self.projected_excess_distance * self.excess_cost
+        """Return the estimated fee on all chargeable excess distance."""
+        return float(
+            Decimal(str(self.projected_chargeable_excess_distance))
+            * Decimal(str(self.excess_cost))
+        )
+
+    @property
+    def remaining_contract_distance(self) -> float:
+        """Return remaining distance to the contractual distance."""
+        return float(Decimal(str(self.included_distance)) - Decimal(str(self.driven_distance)))
 
     @property
     def remaining_lease_distance(self) -> float:
-        """Return remaining distance budget within the lease."""
-        return self.included_distance - self.driven_distance
+        """Return remaining distance before crossing the payment-free limit."""
+        return float(
+            Decimal(str(self.included_distance)) + Decimal(str(self.free_allowance))
+            - Decimal(str(self.driven_distance))
+        )
 
     @property
     def remaining_distance_per_day(self) -> float:
@@ -330,6 +372,10 @@ class LeasingMileageSensor(SensorEntity):
             ATTR_CURRENT_ODOMETER: round(metrics.current_odometer, 2),
             ATTR_DRIVEN_KM: round(metrics.driven_distance, 2),
             ATTR_INCLUDED_KM: round(metrics.included_distance, 2),
+            ATTR_FREE_ALLOWANCE: round(metrics.free_allowance, 2),
+            ATTR_FEE_FREE_LIMIT: round(metrics.fee_free_distance_limit, 2),
+            ATTR_CHARGEABLE_EXCESS: round(metrics.projected_chargeable_excess_distance, 2),
+            ATTR_REMAINING_CONTRACT_DISTANCE: round(metrics.remaining_contract_distance, 2),
             ATTR_EXCESS_COST: round(metrics.excess_cost, 4),
             ATTR_DAYS_SO_FAR: metrics.days_so_far,
             ATTR_TOTAL_DAYS: metrics.total_days,
@@ -372,12 +418,15 @@ class LeasingMileageSensor(SensorEntity):
         today = dt_util.now().date()
         start_odometer = float(config.get(CONF_START_ODOMETER, 0))
         included_distance = float(config[CONF_INCLUDED_KM])
+        free_allowance = float(config.get(CONF_FREE_ALLOWANCE, DEFAULT_FREE_ALLOWANCE))
         excess_cost = float(config[CONF_EXCESS_COST])
 
         total_days = (lease_end - lease_start).days
         days_so_far = min(total_days, max((today - lease_start).days, 0))
         remaining_days = total_days - days_so_far
-        driven_distance = max(current_odometer - start_odometer, 0.0)
+        driven_distance = float(max(
+            Decimal(str(current_odometer)) - Decimal(str(start_odometer)), Decimal(0)
+        ))
 
         return LeaseMetrics(
             vehicle_name=str(config[CONF_VEHICLE_NAME]),
@@ -388,6 +437,7 @@ class LeasingMileageSensor(SensorEntity):
             start_odometer=start_odometer,
             driven_distance=driven_distance,
             included_distance=included_distance,
+            free_allowance=free_allowance,
             excess_cost=excess_cost,
             days_so_far=days_so_far,
             total_days=total_days,
