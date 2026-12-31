@@ -12,7 +12,8 @@
           "distance_unit_system": "Einheitensystem wählen",
           "odometer_entity": "Aktueller Kilometerstand / Meilenstand",
           "start_odometer": "Tachostand zu Leasingstart",
-          "included_km": "Inklusive Leasing-Strecke",
+          "included_km": "Vertraglich vereinbarte Gesamtstrecke",
+          "free_allowance": "Mehrkilometer-Freigrenze (km / mi)",
           "excess_cost": "Preis pro Mehr-Strecke bei Überschreitung",
           "currency": "Währung"
         },
@@ -20,10 +21,11 @@
           "vehicle_name": "Zum Beispiel: Cupra",
           "lease_start": "Startdatum des Leasingvertrags.",
           "lease_end": "Enddatum des Leasingvertrags.",
-          "distance_unit_system": "Wähle aus, ob Tachostand, inklusive Leasing-Strecke und Strecken-Sensoren in Kilometern oder Meilen geführt werden sollen.",
+          "distance_unit_system": "Wähle die Einheit für Tachostand, Vertragsstrecke, Freigrenze und Strecken-Sensoren.",
           "odometer_entity": "Sensor oder input_number, der/die den aktuellen Tachostand des Fahrzeugs in der ausgewählten Einheit liefert.",
           "start_odometer": "Tachostand am Leasingstart in der ausgewählten Einheit. Bei Neuwagen meistens 0.",
-          "included_km": "Gesamte vereinbarte Strecke für den Leasingzeitraum, z. B. 32500 km oder 20000 mi.",
+          "included_km": "Vertragliche Gesamtkilometer bzw. Gesamtmeilen über die gesamte Laufzeit, ohne Freigrenze (z. B. 30.000 km).",
+          "free_allowance": "Bis einschließlich dieser Mehrstrecke fällt keine Nachzahlung an. Bei Überschreitung wird die gesamte Mehrstrecke ab der Vertragsstrecke berechnet. 0 bedeutet keine Freigrenze.",
           "excess_cost": "Preis pro zusätzlicher Streckeneinheit, z. B. 0.10 pro km oder pro Meile.",
           "currency": "Währung für den Nachzahlungs-Sensor."
         }
@@ -34,7 +36,7 @@
       "invalid_date": "Bitte gib gültige Datumswerte ein.",
       "lease_end_before_start": "Das Leasingende muss nach dem Leasingstart liegen.",
       "invalid_number": "Bitte gib eine gültige Zahl ein.",
-      "included_km_required": "Die inklusive Leasing-Strecke muss größer als 0 sein.",
+      "included_km_required": "Die vertragliche Gesamtstrecke muss größer als 0 sein.",
       "invalid_unit_system": "Bitte wähle ein gültiges Einheitensystem aus.",
       "invalid_currency": "Bitte wähle eine gültige Währung aus.",
       "missing_source": "Die gewählte Quelle existiert nicht. Bitte eine vorhandene Entität wählen."
@@ -47,7 +49,7 @@
     "step": {
       "init": {
         "title": "Leasing-Fahrzeug bearbeiten",
-        "description": "Passe die Daten für dieses Leasing-Fahrzeug an.",
+        "description": "Passe die Vertragsdaten und die Freigrenze an. Nach einem Update bleibt die bisherige Strecke unverändert und die Freigrenze ist zunächst 0. Falls die bisherige Strecke die Toleranz enthielt, trage beide Werte getrennt ein.",
         "data": {
           "vehicle_name": "Bezeichnung Leasing Fahrzeug",
           "lease_start": "Leasing Start",
@@ -55,7 +57,8 @@
           "distance_unit_system": "Einheitensystem wählen",
           "odometer_entity": "Aktueller Kilometerstand / Meilenstand",
           "start_odometer": "Tachostand zu Leasingstart",
-          "included_km": "Inklusive Leasing-Strecke",
+          "included_km": "Vertraglich vereinbarte Gesamtstrecke",
+          "free_allowance": "Mehrkilometer-Freigrenze (km / mi)",
           "excess_cost": "Preis pro Mehr-Strecke bei Überschreitung",
           "currency": "Währung"
         },
@@ -63,10 +66,11 @@
           "vehicle_name": "Zum Beispiel: Cupra",
           "lease_start": "Startdatum des Leasingvertrags.",
           "lease_end": "Enddatum des Leasingvertrags.",
-          "distance_unit_system": "Wähle aus, ob Tachostand, inklusive Leasing-Strecke und Strecken-Sensoren in Kilometern oder Meilen geführt werden sollen.",
+          "distance_unit_system": "Wähle die Einheit für Tachostand, Vertragsstrecke, Freigrenze und Strecken-Sensoren.",
           "odometer_entity": "Sensor oder input_number, der/die den aktuellen Tachostand des Fahrzeugs in der ausgewählten Einheit liefert.",
           "start_odometer": "Tachostand am Leasingstart in der ausgewählten Einheit. Bei Neuwagen meistens 0.",
-          "included_km": "Gesamte vereinbarte Strecke für den Leasingzeitraum, z. B. 32500 km oder 20000 mi.",
+          "included_km": "Vertragliche Gesamtkilometer bzw. Gesamtmeilen über die gesamte Laufzeit, ohne Freigrenze (z. B. 30.000 km).",
+          "free_allowance": "Bis einschließlich dieser Mehrstrecke fällt keine Nachzahlung an. Bei Überschreitung wird die gesamte Mehrstrecke ab der Vertragsstrecke berechnet. 0 bedeutet keine Freigrenze.",
           "excess_cost": "Preis pro zusätzlicher Streckeneinheit, z. B. 0.10 pro km oder pro Meile.",
           "currency": "Währung für den Nachzahlungs-Sensor."
         }
@@ -77,7 +81,7 @@
       "invalid_date": "Bitte gib gültige Datumswerte ein.",
       "lease_end_before_start": "Das Leasingende muss nach dem Leasingstart liegen.",
       "invalid_number": "Bitte gib eine gültige Zahl ein.",
-      "included_km_required": "Die inklusive Leasing-Strecke muss größer als 0 sein.",
+      "included_km_required": "Die vertragliche Gesamtstrecke muss größer als 0 sein.",
       "invalid_unit_system": "Bitte wähle ein gültiges Einheitensystem aus.",
       "invalid_currency": "Bitte wähle eine gültige Währung aus.",
       "missing_source": "Die gewählte Quelle existiert nicht. Bitte eine vorhandene Entität wählen."

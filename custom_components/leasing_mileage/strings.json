@@ -12,7 +12,8 @@
           "distance_unit_system": "Select unit system",
           "odometer_entity": "Current odometer entity",
           "start_odometer": "Odometer at lease start",
-          "included_km": "Included lease distance",
+          "included_km": "Contracted total lease distance",
+          "free_allowance": "Free excess distance allowance (km / mi)",
           "excess_cost": "Cost per excess distance",
           "currency": "Currency"
         },
@@ -20,10 +21,11 @@
           "vehicle_name": "For example: Cupra",
           "lease_start": "Start date of the lease contract.",
           "lease_end": "End date of the lease contract.",
-          "distance_unit_system": "Choose whether the odometer, included distance and distance sensors should use kilometers or miles.",
+          "distance_unit_system": "Choose the unit for the odometer, contracted distance, free allowance and distance sensors.",
           "odometer_entity": "Sensor or input_number that provides the current vehicle odometer in the selected distance unit.",
           "start_odometer": "Odometer value at lease start in the selected distance unit. Usually 0 for a new car.",
-          "included_km": "Total included distance for the lease period, for example 32500 km or 20000 mi.",
+          "included_km": "Total contracted distance over the entire lease period, excluding the free allowance (e.g. 30,000 km).",
+          "free_allowance": "No fee is charged up to and including this excess distance. Once exceeded, all excess distance beyond the contracted total is charged. Enter 0 for no allowance.",
           "excess_cost": "Price per excess distance unit, for example 0.10 per km or per mile.",
           "currency": "Currency used for the excess distance fee sensor."
         }
@@ -34,7 +36,7 @@
       "invalid_date": "Please enter valid dates.",
       "lease_end_before_start": "The lease end must be after the lease start.",
       "invalid_number": "Please enter a valid number.",
-      "included_km_required": "The included lease distance must be greater than 0.",
+      "included_km_required": "The contracted total distance must be greater than 0.",
       "invalid_unit_system": "Please select a valid unit system.",
       "invalid_currency": "Please select a valid currency.",
       "missing_source": "Source not found. Choose an existing entity."
@@ -47,7 +49,7 @@
     "step": {
       "init": {
         "title": "Edit lease vehicle",
-        "description": "Adjust the data for this lease vehicle.",
+        "description": "Adjust the contracted distance and free allowance. Existing entries keep their previous distance with an initial allowance of 0. If that distance included the tolerance, enter the two values separately.",
         "data": {
           "vehicle_name": "Lease vehicle name",
           "lease_start": "Lease start",
@@ -55,7 +57,8 @@
           "distance_unit_system": "Select unit system",
           "odometer_entity": "Current odometer entity",
           "start_odometer": "Odometer at lease start",
-          "included_km": "Included lease distance",
+          "included_km": "Contracted total lease distance",
+          "free_allowance": "Free excess distance allowance (km / mi)",
           "excess_cost": "Cost per excess distance",
           "currency": "Currency"
         },
@@ -63,10 +66,11 @@
           "vehicle_name": "For example: Cupra",
           "lease_start": "Start date of the lease contract.",
           "lease_end": "End date of the lease contract.",
-          "distance_unit_system": "Choose whether the odometer, included distance and distance sensors should use kilometers or miles.",
+          "distance_unit_system": "Choose the unit for the odometer, contracted distance, free allowance and distance sensors.",
           "odometer_entity": "Sensor or input_number that provides the current vehicle odometer in the selected distance unit.",
           "start_odometer": "Odometer value at lease start in the selected distance unit. Usually 0 for a new car.",
-          "included_km": "Total included distance for the lease period, for example 32500 km or 20000 mi.",
+          "included_km": "Total contracted distance over the entire lease period, excluding the free allowance (e.g. 30,000 km).",
+          "free_allowance": "No fee is charged up to and including this excess distance. Once exceeded, all excess distance beyond the contracted total is charged. Enter 0 for no allowance.",
           "excess_cost": "Price per excess distance unit, for example 0.10 per km or per mile.",
           "currency": "Currency used for the excess distance fee sensor."
         }
@@ -77,7 +81,7 @@
       "invalid_date": "Please enter valid dates.",
       "lease_end_before_start": "The lease end must be after the lease start.",
       "invalid_number": "Please enter a valid number.",
-      "included_km_required": "The included lease distance must be greater than 0.",
+      "included_km_required": "The contracted total distance must be greater than 0.",
       "invalid_unit_system": "Please select a valid unit system.",
       "invalid_currency": "Please select a valid currency.",
       "missing_source": "Source not found. Choose an existing entity."
