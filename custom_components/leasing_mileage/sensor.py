@@ -216,7 +216,6 @@ SENSOR_DESCRIPTIONS: tuple[LeasingSensorEntityDescription, ...] = (
         key="estimated_excess_fee",
         name="Leasing Nachzahlung",
         device_class=SensorDeviceClass.MONETARY,
-        state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:cash-clock",
         value_fn=lambda metrics: metrics.estimated_excess_fee,
         unit_fn=_currency_unit,
