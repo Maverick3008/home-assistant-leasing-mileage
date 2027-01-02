@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Keep measurement statistics for the projected excess mileage fee while removing the incompatible monetary device class. The currency, entity IDs and fee calculation remain unchanged.
+
 ## 1.2.0
 
 - Separate contracted total distance and configurable free excess mileage allowance. Up to and including the allowance, no fee; once exceeded, charge all excess above the contracted distance.
